@@ -1,0 +1,1 @@
+"""SmartDine domain applications package."""

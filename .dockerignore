@@ -1,0 +1,21 @@
+# Git & IDE
+.git
+.vscode
+.idea
+.DS_Store
+
+# Python / Backend virtualenvs & secrets
+backend/venv/
+backend/.venv/
+backend/__pycache__/
+**/__pycache__/
+*.pyc
+backend/.env
+backend/*.sqlite3
+backend/media/*
+!backend/media/.gitkeep
+
+# Frontend node_modules & local builds/env
+frontend/node_modules/
+frontend/dist/
+frontend/.env
