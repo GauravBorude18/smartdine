@@ -24,6 +24,7 @@ import {
 } from "../../api/kitchenApi";
 import Navbar from "../../components/common/Navbar";
 import StatusBadge from "../../components/common/StatusBadge";
+import { useSmartDineSocket } from "../../hooks/useSmartDineSocket";
 
 const UNAVAILABLE_REASONS = [
   { value: "OUT_OF_STOCK", label: "Out of Stock" },
@@ -95,6 +96,11 @@ export default function KitchenDashboardPage() {
     }, 5000);
     return () => clearInterval(interval);
   }, []);
+
+  useSmartDineSocket({
+    mode: "staff",
+    onEvent: () => loadOrders(false),
+  });
 
   const counts = useMemo(
     () => ({
@@ -519,6 +525,14 @@ export default function KitchenDashboardPage() {
                       const hasBlock = blockingItems.length > 0;
                       return (
                         <div className="space-y-2">
+                          <div className="rounded-lg border border-emerald-500/40 bg-emerald-950/50 px-3 py-2 text-xs text-emerald-200">
+                            <p className="font-bold">READY — Waiting for Waiter Pickup</p>
+                            <p className="text-[11px] text-emerald-300/90">
+                              {order.assigned_waiter_name
+                                ? `Assigned Waiter: ${order.assigned_waiter_name} (notified)`
+                                : "No Waiter assigned to this table yet — Admin should assign a Waiter."}
+                            </p>
+                          </div>
                           {hasBlock && (
                             <p className="rounded-lg border border-amber-500/40 bg-amber-950/40 px-2.5 py-1.5 text-[11px] text-amber-200">
                               Resolve unavailable items or mark replacement items Ready before serving full order.
@@ -528,10 +542,10 @@ export default function KitchenDashboardPage() {
                             type="button"
                             disabled={busy || hasBlock}
                             onClick={() => handleStatusTransition(order.id, "SERVED")}
-                            className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-slate-600 px-3 py-2 text-xs font-bold text-white hover:bg-slate-500 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-600 bg-slate-700/70 px-3 py-1.5 text-[11px] font-semibold text-slate-200 hover:bg-slate-600 disabled:cursor-not-allowed disabled:opacity-50"
                           >
-                            <Utensils className="h-4 w-4" />
-                            {busy ? "Updating..." : "Mark Served"}
+                            <Utensils className="h-3.5 w-3.5" />
+                            {busy ? "Updating..." : "Fallback: Mark Served (Kitchen)"}
                           </button>
                         </div>
                       );

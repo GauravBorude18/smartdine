@@ -156,6 +156,22 @@ export default function AdminServicePage() {
             {feedback}
           </div>
         )}
+        {tables.some((t) => !t.assigned_waiter) && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+            <span>
+              <strong>Waiter Assignment Required:</strong>{" "}
+              {tables.filter((t) => !t.assigned_waiter).length} table(s) currently have no Waiter
+              assigned. Waiters can only view &amp; serve orders for tables assigned to them.
+            </span>
+            <button
+              type="button"
+              onClick={() => setActiveTab("TABLES")}
+              className="rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-amber-700"
+            >
+              Assign Waiters Now
+            </button>
+          </div>
+        )}
 
         {/* Summary Cards */}
         <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">

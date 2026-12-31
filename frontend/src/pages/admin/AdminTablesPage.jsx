@@ -1,5 +1,6 @@
 import { PlusCircle, QrCode } from "lucide-react";
 import { useEffect, useState } from "react";
+import { fetchStaffList } from "../../api/authApi";
 import {
   createTable,
   deleteTable,
@@ -14,17 +15,27 @@ import Navbar from "../../components/common/Navbar";
 
 export default function AdminTablesPage() {
   const [tables, setTables] = useState([]);
+  const [waiters, setWaiters] = useState([]);
   const [loading, setLoading] = useState(true);
   const [tableNumber, setTableNumber] = useState("");
   const [capacity, setCapacity] = useState(4);
+  const [assignedWaiter, setAssignedWaiter] = useState("");
   const [filterMode, setFilterMode] = useState("ALL");
   const [error, setError] = useState("");
   const [creating, setCreating] = useState(false);
 
   const loadTables = async () => {
     try {
-      const data = await fetchTables();
+      const [data, staff] = await Promise.all([
+        fetchTables(),
+        fetchStaffList().catch(() => []),
+      ]);
       setTables(data);
+      setWaiters(
+        Array.isArray(staff)
+          ? staff.filter((u) => u.role === "WAITER" && u.is_active)
+          : []
+      );
     } catch (_err) {
       setError("Unable to load tables.");
     } finally {
@@ -41,15 +52,30 @@ export default function AdminTablesPage() {
     setCreating(true);
     setError("");
     try {
-      await createTable({ table_number: tableNumber.trim(), capacity: Number(capacity) });
+      await createTable({
+        table_number: tableNumber.trim(),
+        capacity: Number(capacity),
+        ...(assignedWaiter ? { assigned_waiter: Number(assignedWaiter) } : {}),
+      });
       setTableNumber("");
       setCapacity(4);
+      setAssignedWaiter("");
       await loadTables();
     } catch (err) {
       const details = err.response?.data;
       setError(typeof details === "string" ? details : JSON.stringify(details));
     } finally {
       setCreating(false);
+    }
+  };
+
+  const handleWaiterChange = async (id, waiterId) => {
+    setError("");
+    try {
+      await updateTable(id, { assigned_waiter: waiterId ? Number(waiterId) : null });
+      await loadTables();
+    } catch (err) {
+      setError(err.response?.data?.detail || "Unable to assign waiter.");
     }
   };
 
@@ -171,6 +197,21 @@ export default function AdminTablesPage() {
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
               />
             </div>
+            <div className="w-full sm:w-52">
+              <label className="mb-1 block text-xs font-medium text-slate-600">Assign Waiter (Optional)</label>
+              <select
+                value={assignedWaiter}
+                onChange={(e) => setAssignedWaiter(e.target.value)}
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+              >
+                <option value="">Unassigned</option>
+                {waiters.map((w) => (
+                  <option key={w.id} value={w.id}>
+                    {w.full_name} (@{w.username})
+                  </option>
+                ))}
+              </select>
+            </div>
             <button
               type="submit"
               disabled={creating}
@@ -216,7 +257,9 @@ export default function AdminTablesPage() {
               <TableQRCard
                 key={table.id}
                 table={table}
+                waiters={waiters}
                 onStatusChange={handleStatusChange}
+                onWaiterChange={handleWaiterChange}
                 onToggleActive={handleToggleActive}
                 onRegenerateQR={handleRegenerateQR}
                 onDownloadQR={handleDownloadQR}

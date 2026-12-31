@@ -428,6 +428,21 @@ export default function WaiterDashboardPage() {
           </div>
         )}
 
+        {!loading && snapshot && tables.length === 0 && (
+          <div className="flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3.5 text-sm text-amber-950 shadow-sm">
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+            <div>
+              <p className="font-bold">No Tables Assigned to Your Account Yet</p>
+              <p className="mt-0.5 text-xs text-amber-900">
+                Waiters receive orders, live READY alerts, support requests, and cleaning tasks only for
+                tables assigned to them. Please ask Admin to assign your tables under{" "}
+                <strong>Admin &rarr; Tables &amp; QR</strong> or{" "}
+                <strong>Admin &rarr; Waiter &amp; Service &rarr; Tables &amp; Waiters</strong>.
+              </p>
+            </div>
+          </div>
+        )}
+
         {/* KPI Metrics Grid */}
         <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {kpiCards.map((card) => (

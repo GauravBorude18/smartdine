@@ -11,11 +11,20 @@ import {
 import { useState } from "react";
 import StatusBadge from "../common/StatusBadge";
 
-const TABLE_STATUSES = ["AVAILABLE", "OCCUPIED", "RESERVED", "INACTIVE"];
+const TABLE_STATUSES = [
+  "AVAILABLE",
+  "OCCUPIED",
+  "RESERVED",
+  "WAITING_CLEANING",
+  "CLEANING",
+  "INACTIVE",
+];
 
 export default function TableQRCard({
   table,
+  waiters = [],
   onStatusChange,
+  onWaiterChange,
   onToggleActive,
   onRegenerateQR,
   onDownloadQR,
@@ -94,6 +103,28 @@ export default function TableQRCard({
             ))}
           </select>
         </div>
+
+        {onWaiterChange && (
+          <div className="mb-3">
+            <label className="mb-1 block text-xs font-medium text-slate-500">Assigned Waiter</label>
+            <select
+              value={table.assigned_waiter || ""}
+              onChange={(e) => onWaiterChange(table.id, e.target.value)}
+              className={`w-full rounded-lg border px-2.5 py-1.5 text-xs font-medium ${
+                table.assigned_waiter
+                  ? "border-teal-300 bg-teal-50/40 text-teal-900"
+                  : "border-amber-300 bg-amber-50 text-amber-900"
+              }`}
+            >
+              <option value="">Unassigned (No Waiter Alerts)</option>
+              {waiters.map((w) => (
+                <option key={w.id} value={w.id}>
+                  {w.full_name} (@{w.username})
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-2 gap-2 border-t border-slate-100 pt-3">
