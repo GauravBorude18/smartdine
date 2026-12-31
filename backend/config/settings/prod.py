@@ -51,11 +51,14 @@ STORAGES = {
 }
 
 # TiDB Cloud / External Cloud MySQL TLS configuration + bounded connection reuse
-DATABASES["default"]["CONN_MAX_AGE"] = int(os.getenv("DB_CONN_MAX_AGE", "60"))
 _db_host = DATABASES["default"].get("HOST", "")
+_is_tidb = "tidbcloud.com" in _db_host.lower()
+if os.getenv("DB_ENGINE") or _is_tidb:
+    DATABASES["default"]["ENGINE"] = os.getenv("DB_ENGINE", "django_tidb")
+DATABASES["default"]["CONN_MAX_AGE"] = int(os.getenv("DB_CONN_MAX_AGE", "60"))
 _use_db_ssl = (
     os.getenv("DB_SSL_ENABLED", "").lower() == "true"
-    or "tidbcloud.com" in _db_host.lower()
+    or _is_tidb
 )
 _db_ssl_ca = os.getenv("DB_SSL_CA", "").strip()
 if _use_db_ssl and not _db_ssl_ca:
@@ -67,6 +70,13 @@ if _use_db_ssl and not _db_ssl_ca:
         if Path(_candidate).exists():
             _db_ssl_ca = _candidate
             break
+    if not _db_ssl_ca:
+        try:
+            import certifi
+
+            _db_ssl_ca = certifi.where()
+        except ImportError:
+            _db_ssl_ca = ""
 
 if _db_ssl_ca and Path(_db_ssl_ca).exists():
     DATABASES["default"].setdefault("OPTIONS", {})
